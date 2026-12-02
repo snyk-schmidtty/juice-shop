@@ -69,3 +69,7 @@ config/*.yml
 !config/oss.yml
 kubeconfig_*
 .dccache
+
+# OuroborosAST
+.github/ouroborosast/rules/baseline/
+ouroborosast-results/
