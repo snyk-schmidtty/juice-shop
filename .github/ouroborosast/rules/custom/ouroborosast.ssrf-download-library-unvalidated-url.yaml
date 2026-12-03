@@ -1,0 +1,58 @@
+rules:
+- id: ouroborosast.ssrf-download-library-unvalidated-url
+  mode: taint
+  languages:
+  - javascript
+  - typescript
+  severity: ERROR
+  message: 'A URL that may be attacker-controlled (HTTP request data or a parameter of an exported helper)
+    is passed to the `download` library without scheme, host or IP validation. This allows Server-Side
+    Request Forgery against internal services, localhost and cloud metadata endpoints. Fix: parse the
+    URL, allow-list the scheme (https) and host, resolve the host and reject private, loopback and link-local
+    addresses, and disable redirects to unvalidated hosts before downloading.'
+  metadata:
+    cwe:
+    - 'CWE-918: Server-Side Request Forgery (SSRF)'
+    category: security
+    subcategory:
+    - vuln
+    confidence: MEDIUM
+    likelihood: MEDIUM
+    impact: HIGH
+    references:
+    - https://owasp.org/Top10/A10_2021-Server-Side_Request_Forgery_%28SSRF%29/
+    - https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html
+    technology:
+    - express
+    - nodejs
+    - download
+  pattern-sources:
+  - pattern: req.body
+  - pattern: req.query
+  - pattern: req.params
+  - pattern: req.headers
+  - pattern: req.cookies
+  - patterns:
+    - pattern-inside: 'exports.$F = async ($URL, ...) => { ... }
+
+        '
+    - pattern: $URL
+  - patterns:
+    - pattern-inside: 'exports.$F = ($URL, ...) => { ... }
+
+        '
+    - pattern: $URL
+  - patterns:
+    - pattern-inside: 'module.exports.$F = async ($URL, ...) => { ... }
+
+        '
+    - pattern: $URL
+  - patterns:
+    - pattern-inside: 'module.exports.$F = ($URL, ...) => { ... }
+
+        '
+    - pattern: $URL
+  pattern-sinks:
+  - patterns:
+    - pattern: download($SINK, ...)
+    - focus-metavariable: $SINK

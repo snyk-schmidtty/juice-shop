@@ -1,0 +1,61 @@
+rules:
+- id: ouroborosast.sensitive-data-exposed-in-response
+  mode: taint
+  languages:
+  - javascript
+  - typescript
+  severity: WARNING
+  message: Sensitive server-side data (the entire node-config object or a CAPTCHA solution) is sent to
+    the client in an HTTP response. This discloses configuration, secrets or the answer to a challenge
+    to any caller. Return only an explicit allow-list of non-sensitive fields, and keep CAPTCHA answers
+    server-side.
+  pattern-sources:
+  - pattern: require('config')
+  - patterns:
+    - pattern: config
+    - pattern-inside: 'const config = require(''config'')
+
+        ...
+
+        '
+  - patterns:
+    - pattern: $CAP.text
+    - pattern-either:
+      - pattern-inside: 'const $CAP = svgCaptcha.create(...)
+
+          ...
+
+          '
+      - pattern-inside: 'let $CAP = svgCaptcha.create(...)
+
+          ...
+
+          '
+      - pattern-inside: 'const $CAP = svgCaptcha.createMathExpr(...)
+
+          ...
+
+          '
+  pattern-sanitizers:
+  - pattern: config.get(...)
+  - pattern: config.has(...)
+  - pattern: config.$PROP
+  pattern-sinks:
+  - pattern: $RES.json(...)
+  - pattern: $RES.send(...)
+  - pattern: $RES.jsonp(...)
+  metadata:
+    cwe:
+    - 'CWE-200: Exposure of Sensitive Information to an Unauthorized Actor'
+    category: security
+    subcategory:
+    - vuln
+    confidence: MEDIUM
+    likelihood: MEDIUM
+    impact: MEDIUM
+    technology:
+    - express
+    - nodejs
+    references:
+    - https://cwe.mitre.org/data/definitions/200.html
+    - https://owasp.org/Top10/A01_2021-Broken_Access_Control/
