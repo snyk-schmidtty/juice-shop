@@ -1,0 +1,172 @@
+# Suppression ledger, managed by ouroborosast. Review changes like any rule change.
+# Only `status: active` entries suppress. Approve proposed ones with
+#   ouroborosast suppressions approve <id> --by <name>
+suppressions:
+- id: sup-c844fefc82
+  rule_id: javascript.browser.security.eval-detected
+  fingerprint: fp1:f772c0e00366b5d80a9ae810
+  path: routes/captcha.js
+  line: 21
+  snippet: var answer = eval(expression).toString() // eslint-disable-line no-eval
+  status: active
+  justification: The eval argument is built only from Math.random-generated integers (1-10) and operators
+    picked from a fixed array ['*','+','-']. No request data reaches the expression, so an attacker cannot
+    inject code. eval is poor practice here but not exploitable.
+  fp_reason: not_user_controlled
+  confidence: 0.97
+  approved_by: policy:auto
+  created_at: '2026-12-03'
+  expires_at: '2027-03-03'
+  evidence: run 2026-12-03T22:37:33+00:00, triage claude-sonnet-5-5
+- id: sup-b60d39ae52
+  rule_id: javascript.browser.security.insecure-document-method
+  fingerprint: fp1:e9453d8369a14d5339605899
+  path: frontend/src/hacking-instructor/index.ts
+  line: 103
+  snippet: textBox.innerHTML = snarkdown(hint.text)
+  status: proposed
+  justification: The innerHTML value is snarkdown(hint.text), and hint.text comes from hard-coded ChallengeHint
+    objects in the bundled challenge instruction modules. Users cannot supply it. The only runtime-dependent
+    part is the DOM lookup by fixture, which is also static. No attacker-controlled data reaches the sink.
+  fp_reason: not_user_controlled
+  confidence: 0.88
+  approved_by: null
+  created_at: '2026-12-03'
+  expires_at: '2027-03-03'
+  evidence: run 2026-12-03T22:37:33+00:00, triage claude-sonnet-5-5
+- id: sup-f76aa4e894
+  rule_id: javascript.browser.security.insecure-innerhtml
+  fingerprint: fp1:9f28fea3724940bd738846b8
+  path: frontend/src/hacking-instructor/index.ts
+  line: 103
+  snippet: textBox.innerHTML = snarkdown(hint.text)
+  status: proposed
+  justification: This is the same sink as finding 0. textBox.innerHTML receives markdown-rendered hint
+    text from static developer-authored instruction definitions, not from user input. The rule fires on
+    any non-literal assignment, so it is too broad for this code.
+  fp_reason: not_user_controlled
+  confidence: 0.88
+  approved_by: null
+  created_at: '2026-12-03'
+  expires_at: '2027-03-03'
+  evidence: run 2026-12-03T22:37:33+00:00, triage claude-sonnet-5-5
+- id: sup-6623ab950c
+  rule_id: javascript.express.security.audit.xss.pug.template-explicit-unescape
+  fingerprint: fp1:6f50d9ec089e5561526f86c7
+  path: views/promotionVideo.pug
+  line: 79
+  snippet: if (splitted.length != 2) {
+  status: proposed
+  justification: 'Line 79 is JavaScript inside a `script.` block: `if (splitted.length != 2) {`. The `!=`
+    is the JS inequality operator, not Pug''s unescaped buffered code (`!=` at the start of a tag''s code).
+    The regex matched it only because the text is plain script content. No unescaped interpolation happens
+    here.'
+  fp_reason: pattern_too_broad
+  confidence: 0.96
+  approved_by: null
+  created_at: '2026-12-03'
+  expires_at: '2027-03-03'
+  evidence: run 2026-12-03T22:37:33+00:00, triage claude-sonnet-5-5
+- id: sup-ecc250fb74
+  rule_id: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal
+  fingerprint: fp1:2d8cdca9542c3dc80b4786af
+  path: models/index.js
+  line: 30
+  snippet: const model = sequelize.import(path.join(__dirname, file))
+  status: proposed
+  justification: The `file` value comes from `fs.readdirSync(__dirname)`, which lists the models directory
+    at startup. It is not request or user input. Directory entries cannot contain path separators, and
+    the path is joined to `__dirname`, so there is no traversal.
+  fp_reason: not_user_controlled
+  confidence: 0.96
+  approved_by: null
+  created_at: '2026-12-03'
+  expires_at: '2027-03-03'
+  evidence: run 2026-12-03T22:37:33+00:00, triage claude-sonnet-5-5
+- id: sup-2023fa26af
+  rule_id: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal
+  fingerprint: fp1:ca0a102095339419a46a3cbe
+  path: routes/order.js
+  line: 29
+  snippet: const fileWriter = doc.pipe(fs.createWriteStream(path.join(__dirname, '../ftp/', pdfFile)))
+  status: proposed
+  justification: The path.join argument pdfFile is composed of a hash slice (hex characters), a fixed
+    hyphen, and a random hex string, plus fixed prefix and suffix. The request object is not tainted into
+    the path in any way that allows traversal sequences. The base directory is constant and the attacker
+    has no control over the file name.
+  fp_reason: not_user_controlled
+  confidence: 0.93
+  approved_by: null
+  created_at: '2026-12-03'
+  expires_at: '2027-03-03'
+  evidence: run 2026-12-03T22:37:33+00:00, triage claude-sonnet-5-5
+- id: sup-bb7a19dde4
+  rule_id: javascript.lang.security.audit.unknown-value-with-script-tag
+  fingerprint: fp1:40402042e80fb4b333865b61
+  path: routes/videoHandler.js
+  line: 52
+  snippet: utils.solveIf(challenges.videoXssChallenge, () => { return utils.contains(subs, '</script><script>alert(`xss`)</script>')
+    })
+  status: proposed
+  justification: Line 52 only passes `subs` to `utils.contains` inside a challenge-solving check, so it
+    is never output or rendered. `subs` comes from a server-side subtitle file, not from the request.
+    This is the deliberate Juice Shop challenge detector, not an XSS sink.
+  fp_reason: pattern_too_broad
+  confidence: 0.88
+  approved_by: null
+  created_at: '2026-12-03'
+  expires_at: '2027-03-03'
+  evidence: run 2026-12-03T22:37:33+00:00, triage claude-sonnet-5-5
+- id: sup-d1460156c2
+  rule_id: javascript.lang.security.audit.unsafe-dynamic-method
+  fingerprint: fp1:bea3aa823092b52868d3a7aa
+  path: routes/chatbot.js
+  line: 75
+  snippet: res.status(200).json(await botUtils[response.handler](req.body.query, user))
+  status: proposed
+  justification: The handler name comes from `response.handler`, which is produced by the bot's training
+    data (the intent definitions), not copied from the request. The user's query only selects an intent
+    through NLP matching. The call is also guarded by `botUtils[response.handler]`, so only existing botUtils
+    functions can run. The user cannot name an arbitrary property or function. Attacker influence is limited
+    to choosing among the predefined handlers.
+  fp_reason: not_user_controlled
+  confidence: 0.8
+  approved_by: null
+  created_at: '2026-12-03'
+  expires_at: '2027-03-03'
+  evidence: run 2026-12-03T22:37:33+00:00, triage claude-sonnet-5-5
+- id: sup-766354a025
+  rule_id: javascript.lang.security.html-in-template-string
+  fingerprint: fp1:88c59c71fb8798157ec20a81
+  path: lib/startup/customizeApplication.js
+  line: 83
+  snippet: const title = `<title>${config.get('application.name')}</title>`
+  status: proposed
+  justification: The interpolated value comes from `config.get('application.name')`, which is server-side
+    application configuration (YAML/JSON config files or environment), not request data. It is written
+    once at startup into index.html, so an HTTP attacker cannot inject into it. The `get` definition shown
+    comes from an unrelated frontend helper and is irrelevant to this call.
+  fp_reason: not_user_controlled
+  confidence: 0.88
+  approved_by: null
+  created_at: '2026-12-03'
+  expires_at: '2027-03-03'
+  evidence: run 2026-12-03T22:37:33+00:00, triage claude-sonnet-5-5
+- id: sup-e5df025b80
+  rule_id: javascript.lang.security.html-in-template-string
+  fingerprint: fp1:7b60f13683b8a7e78a1ddc92
+  path: routes/verify.js
+  line: 157
+  snippet: if (utils.contains(osaft.description, `<a href="${config.get('challenges.overwriteUrlForProductTamperingChallenge')}"
+    target="_blank">More...</a>`)) {
+  status: active
+  justification: The template literal is used only to build a comparison string for utils.contains against
+    the product description, which is a server-side check for whether the tampering challenge is solved.
+    The interpolated value comes from server configuration (config.get), not from an attacker. The string
+    is never rendered or sent to a browser, so there is no XSS sink.
+  fp_reason: not_user_controlled
+  confidence: 0.95
+  approved_by: policy:auto
+  created_at: '2026-12-03'
+  expires_at: '2027-03-03'
+  evidence: run 2026-12-03T22:37:33+00:00, triage claude-sonnet-5-5

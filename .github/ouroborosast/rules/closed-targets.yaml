@@ -1,0 +1,86 @@
+# Targets OuroborosAST stopped trying, managed by ouroborosast. Each entry reopens when its
+# evidence changes (new false positives or misses) or after it expires. Delete an entry to
+# make the next run try again.
+closed:
+- target: author:CWE-598
+  digest: bf233746d6a1057b
+  reason: judge assessed overfitting risk as high; judge did not approve; rule tests missing or failing
+  closed_at: '2026-12-03'
+  expires_at: '2027-02-01'
+- target: author:F74
+  digest: 7c606aac87d2c897
+  reason: judge assessed overfitting risk as high; judge did not approve; rule tests missing or failing
+  closed_at: '2026-12-03'
+  expires_at: '2027-02-01'
+- target: author:F94
+  digest: 5491f29a75371890
+  reason: judge assessed overfitting risk as high; judge did not approve; rule does not fire on the false
+    negative it targets; rule tests missing or failing
+  closed_at: '2026-12-03'
+  expires_at: '2027-02-01'
+- target: tune:javascript.browser.security.eval-detected
+  digest: c844fefc82d061b7
+  reason: 'proposer: not tunable - The only false positive is eval(expression) in routes/captcha.js. The
+    expression is built from Math.random integers and a fixed operator array, so it is not attacker-controlled.
+    The true positive, eval(code) in routes/userProfile.js, has the same syntactic shape: a plain identifier
+    assigned from ear'
+  closed_at: '2026-12-03'
+  expires_at: '2027-02-01'
+- target: tune:javascript.browser.security.insecure-document-method
+  digest: b60d39ae52b1bb88
+  reason: 'proposer: not tunable - The flagged line is `textBox.innerHTML = snarkdown(hint.text)`. It
+    is only safe because `hint.text` comes from hard-coded, bundled challenge data. Nothing in the syntax
+    shows this. The sink is an ordinary function call result assigned to `innerHTML`, which has the same
+    shape as `el.innerHTML = rende'
+  closed_at: '2026-12-03'
+  expires_at: '2027-02-01'
+- target: tune:javascript.browser.security.insecure-innerhtml
+  digest: f76aa4e89417b9d1
+  reason: 'proposer: not tunable - The flagged line is `textBox.innerHTML = snarkdown(hint.text)`. Syntactically
+    it is the same as the rule''s true-positive shape, a non-literal value assigned to `innerHTML`. The
+    only reason it is a false positive is that `hint.text` comes from static, developer-authored instruction
+    data. That is a da'
+  closed_at: '2026-12-03'
+  expires_at: '2027-02-01'
+- target: tune:javascript.express.security.audit.xss.pug.template-explicit-unescape
+  digest: 6623ab950c4d63aa
+  reason: judge assessed security posture as degraded; judge assessed the change as not generalising;
+    judge did not approve
+  closed_at: '2026-12-03'
+  expires_at: '2027-02-01'
+- target: tune:javascript.lang.security.audit.detect-non-literal-fs-filename
+  digest: 41060d4739186e75
+  reason: introduced 5 new finding(s) triaged as false positive; judge assessed security posture as degraded;
+    judge assessed the change as not generalising; judge did not approve
+  closed_at: '2026-12-03'
+  expires_at: '2027-02-01'
+- target: tune:javascript.lang.security.audit.path-traversal.path-join-resolve-traversal
+  digest: 4a4c439616713e06
+  reason: 'proposer: not tunable - Only one of the two false positives can be removed with a general change.
+    models/index.js:30 can be suppressed by excluding callback parameters that iterate a `readdirSync(...)`
+    result, since directory entries are not request input. routes/order.js:29 cannot be suppressed without
+    overfitting or degr'
+  closed_at: '2026-12-03'
+  expires_at: '2027-02-01'
+- target: tune:javascript.lang.security.audit.unknown-value-with-script-tag
+  digest: bb7a19dde467be86
+  reason: 'proposer: not tunable - The false positive at videoHandler.js:52 is the `utils.solveIf(...,
+    () => { return utils.contains(subs, ''</script><script>alert(`xss`)</script>'') })` line. The upstream
+    test file, which cannot be edited, has a `ruleid:` annotation on that same line, so the rule must
+    keep matching it. Any change that'
+  closed_at: '2026-12-03'
+  expires_at: '2027-02-01'
+- target: tune:javascript.lang.security.audit.unsafe-dynamic-method
+  digest: d1460156c2983874
+  reason: 'proposer: not tunable - The only thing in the code that restricts the call is a truthiness
+    check, `response.handler && botUtils[response.handler]`. That check does not make the dispatch safe.
+    Keys such as `constructor` or `__proto__` are truthy on any object, and `eval` is truthy on `window`,
+    so `if (obj[k]) obj[k](...)` i'
+  closed_at: '2026-12-03'
+  expires_at: '2027-02-01'
+- target: tune:javascript.lang.security.html-in-template-string
+  digest: bea44b54b359089d
+  reason: change removes no false positives on target; judge assessed overfitting risk as high; judge
+    assessed the change as not generalising; judge did not approve; proposal tests missing or failing
+  closed_at: '2026-12-03'
+  expires_at: '2027-02-01'
