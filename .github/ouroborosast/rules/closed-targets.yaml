@@ -2,20 +2,12 @@
 # evidence changes (new false positives or misses) or after it expires. Delete an entry to
 # make the next run try again.
 closed:
-- target: author:CWE-598
-  digest: bf233746d6a1057b
-  reason: judge assessed overfitting risk as high; judge did not approve; rule tests missing or failing
-  closed_at: '2026-12-03'
-  expires_at: '2027-02-01'
-- target: author:F74
-  digest: 7c606aac87d2c897
-  reason: judge assessed overfitting risk as high; judge did not approve; rule tests missing or failing
-  closed_at: '2026-12-03'
-  expires_at: '2027-02-01'
-- target: author:F94
-  digest: 5491f29a75371890
-  reason: judge assessed overfitting risk as high; judge did not approve; rule does not fire on the false
-    negative it targets; rule tests missing or failing
+- target: author:F326
+  digest: 26b252e23e90f37a
+  reason: 'author: not feasible - The flagged line, `this.setDataValue(''password'', insecurity.hash(clearTextPassword))`,
+    is not itself weak. The weakness is the body of `insecurity.hash`, which the finding says is an unsalted
+    MD5 digest defined in another module. Whether the call is dangerous depends on cross-file knowledge
+    of what'
   closed_at: '2026-12-03'
   expires_at: '2027-02-01'
 - target: tune:javascript.browser.security.eval-detected
@@ -42,18 +34,6 @@ closed:
     data. That is a da'
   closed_at: '2026-12-03'
   expires_at: '2027-02-01'
-- target: tune:javascript.express.security.audit.xss.pug.template-explicit-unescape
-  digest: 6623ab950c4d63aa
-  reason: judge assessed security posture as degraded; judge assessed the change as not generalising;
-    judge did not approve
-  closed_at: '2026-12-03'
-  expires_at: '2027-02-01'
-- target: tune:javascript.lang.security.audit.detect-non-literal-fs-filename
-  digest: 41060d4739186e75
-  reason: introduced 5 new finding(s) triaged as false positive; judge assessed security posture as degraded;
-    judge assessed the change as not generalising; judge did not approve
-  closed_at: '2026-12-03'
-  expires_at: '2027-02-01'
 - target: tune:javascript.lang.security.audit.path-traversal.path-join-resolve-traversal
   digest: 4a4c439616713e06
   reason: 'proposer: not tunable - Only one of the two false positives can be removed with a general change.
@@ -76,11 +56,5 @@ closed:
     check, `response.handler && botUtils[response.handler]`. That check does not make the dispatch safe.
     Keys such as `constructor` or `__proto__` are truthy on any object, and `eval` is truthy on `window`,
     so `if (obj[k]) obj[k](...)` i'
-  closed_at: '2026-12-03'
-  expires_at: '2027-02-01'
-- target: tune:javascript.lang.security.html-in-template-string
-  digest: bea44b54b359089d
-  reason: change removes no false positives on target; judge assessed overfitting risk as high; judge
-    assessed the change as not generalising; judge did not approve; proposal tests missing or failing
   closed_at: '2026-12-03'
   expires_at: '2027-02-01'
