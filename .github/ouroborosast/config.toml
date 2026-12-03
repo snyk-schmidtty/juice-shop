@@ -15,6 +15,13 @@ exclude = ["ouroborosast-results", ".git", ".github", "node_modules", "build", "
            "Gruntfile.js", "protractor.conf.js", "protractor.subfolder.conf.js"]
 llm_scan_extensions = [".js", ".ts"]
 
+# Seed data and startup checks read fixed, server-side paths; these two rules flagged them
+# as user-controlled file access in every run (12 of ~22 FPs). Human config, so a tune
+# never proposes or removes it.
+[rule_path_excludes]
+"javascript.lang.security.audit.detect-non-literal-fs-filename" = ["data/", "lib/startup/"]
+"javascript.lang.security.audit.path-traversal.path-join-resolve-traversal" = ["data/", "lib/startup/"]
+
 [baseline]
 repo = "https://github.com/opengrep/opengrep-rules.git"
 ref = "f1d2b562b414783763fd02a6ed2736eaed622efa"
