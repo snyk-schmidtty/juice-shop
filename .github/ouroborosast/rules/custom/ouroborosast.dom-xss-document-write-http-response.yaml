@@ -1,0 +1,64 @@
+rules:
+- id: ouroborosast.dom-xss-document-write-http-response
+  mode: taint
+  languages:
+  - javascript
+  - typescript
+  severity: ERROR
+  message: Data from an HTTP response callback flows into `document.write`/`writeln`, including on a window
+    created by `window.open`. A new window opened with an empty URL inherits the opener's origin, so stored
+    HTML or script payloads in the response execute with access to the app's storage and session. Do not
+    write untrusted data as HTML. Use textContent or a safe template, or sanitize it with a vetted sanitizer
+    such as DOMPurify.sanitize before writing.
+  options:
+    symbolic_propagation: true
+  pattern-sources:
+  - patterns:
+    - pattern-inside: '$OBS.subscribe(($DATA, ...) => {...}, ...)
+
+        '
+    - pattern: $DATA
+  - patterns:
+    - pattern-inside: '$OBS.subscribe(($DATA: $T, ...) => {...}, ...)
+
+        '
+    - pattern: $DATA
+  - patterns:
+    - pattern-inside: '$P.then(($DATA, ...) => {...}, ...)
+
+        '
+    - pattern: $DATA
+  - patterns:
+    - pattern-inside: '$P.then(($DATA: $T, ...) => {...}, ...)
+
+        '
+    - pattern: $DATA
+  pattern-sinks:
+  - patterns:
+    - pattern-either:
+      - pattern: document.write($SINK)
+      - pattern: document.writeln($SINK)
+      - pattern: $W.document.write($SINK)
+      - pattern: $W.document.writeln($SINK)
+    - focus-metavariable: $SINK
+  pattern-sanitizers:
+  - pattern: DOMPurify.sanitize(...)
+  - pattern: $S.sanitize(...)
+  - pattern: encodeURIComponent(...)
+  - pattern: escapeHtml(...)
+  metadata:
+    cwe:
+    - 'CWE-79: Improper Neutralization of Input During Web Page Generation (''Cross-site Scripting'')'
+    category: security
+    subcategory:
+    - vuln
+    confidence: MEDIUM
+    likelihood: MEDIUM
+    impact: HIGH
+    technology:
+    - browser
+    - angular
+    - typescript
+    references:
+    - https://owasp.org/Top10/A03_2021-Injection/
+    - https://cheatsheetseries.owasp.org/cheatsheets/DOM_based_XSS_Prevention_Cheat_Sheet.html

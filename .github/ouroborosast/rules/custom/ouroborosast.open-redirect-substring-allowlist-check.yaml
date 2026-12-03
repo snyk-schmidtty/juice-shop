@@ -1,0 +1,52 @@
+rules:
+- id: ouroborosast.open-redirect-substring-allowlist-check
+  languages:
+  - javascript
+  - typescript
+  severity: WARNING
+  message: A redirect-validation function checks its URL argument with substring matching (`includes`/`indexOf`)
+    against an allowlist. An attacker can bypass this by embedding an allowlisted URL in the query string,
+    path or subdomain of a malicious URL (e.g. `https://evil.com/?https://trusted.com`), producing an
+    open redirect. Parse the URL with `new URL()` and compare the full normalized URL or the exact origin/host
+    against the allowlist (e.g. `allowlist.has(url)`), or use only relative paths.
+  patterns:
+  - pattern-either:
+    - pattern-inside: "function $F($URL, ...) {\n  ...\n}\n"
+    - pattern-inside: "$F = function ($URL, ...) {\n  ...\n}\n"
+    - pattern-inside: '$F = ($URL, ...) => { ... }
+
+        '
+    - pattern-inside: '$F = $URL => { ... }
+
+        '
+    - pattern-inside: '$F = ($URL, ...) => $BODY
+
+        '
+    - pattern-inside: '$F = $URL => $BODY
+
+        '
+  - metavariable-regex:
+      metavariable: $F
+      regex: (?i).*redirect.*
+  - pattern-either:
+    - pattern: $URL.includes($ALLOWED)
+    - pattern: $URL.indexOf($ALLOWED) !== -1
+    - pattern: $URL.indexOf($ALLOWED) != -1
+    - pattern: $URL.indexOf($ALLOWED) > -1
+    - pattern: $URL.indexOf($ALLOWED) >= 0
+  metadata:
+    cwe:
+    - 'CWE-601: URL Redirection to Untrusted Site (''Open Redirect'')'
+    category: security
+    subcategory:
+    - vuln
+    confidence: MEDIUM
+    likelihood: MEDIUM
+    impact: MEDIUM
+    references:
+    - https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html
+    - https://cwe.mitre.org/data/definitions/601.html
+    technology:
+    - javascript
+    - typescript
+    - express

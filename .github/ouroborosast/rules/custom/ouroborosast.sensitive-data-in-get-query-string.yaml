@@ -1,0 +1,35 @@
+rules:
+- id: ouroborosast.sensitive-data-in-get-query-string
+  languages:
+  - typescript
+  - javascript
+  severity: WARNING
+  message: Credentials or secrets appear to be placed in the URL query string of a GET request. URLs are
+    recorded in server and proxy logs, browser history and Referer headers, and state-changing GET requests
+    are exposed to CSRF. Concatenating the values without encoding also allows parameter injection. Send
+    sensitive values in the body of a POST/PUT request (or in an Authorization header) instead.
+  metadata:
+    cwe:
+    - 'CWE-598: Use of GET Request Method With Sensitive Query Strings'
+    category: security
+    subcategory:
+    - vuln
+    confidence: MEDIUM
+    likelihood: MEDIUM
+    impact: MEDIUM
+    references:
+    - https://cwe.mitre.org/data/definitions/598.html
+    - https://owasp.org/www-project-top-ten/2017/A3_2017-Sensitive_Data_Exposure
+    technology:
+    - angular
+    - axios
+    - fetch
+    - javascript
+    - typescript
+  patterns:
+  - pattern-either:
+    - pattern: $HTTP.get($URL, ...)
+    - pattern: fetch($URL)
+  - metavariable-regex:
+      metavariable: $URL
+      regex: (?is).*\?.*(pass|pwd|secret)
