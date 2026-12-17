@@ -170,3 +170,119 @@ suppressions:
   created_at: '2026-12-03'
   expires_at: '2027-03-03'
   evidence: run 2026-12-03T22:37:33+00:00, triage claude-sonnet-5-5
+- id: sup-2c5a33cfa2
+  rule_id: js/incomplete-sanitization
+  fingerprint: fp1:bc7cc9fb22ae632e46cca361
+  path: lib/utils.js
+  line: 67
+  snippet: return this.contains(str, element.replace(/"/g, '\\"'))
+  status: proposed
+  justification: containsEscaped only builds a search string to check whether a JSON-escaped form of the
+    element appears inside another string via includes(). It is not a security sanitizer for any injection
+    sink, so unescaped backslashes do not lead to an exploitable condition.
+  fp_reason: pattern_too_broad
+  confidence: 0.8
+  approved_by: null
+  created_at: '2026-12-17'
+  expires_at: '2027-03-17'
+  evidence: run 2026-12-17T01:22:22+00:00, triage claude-sonnet-5-5
+- id: sup-113487f174
+  rule_id: js/incomplete-sanitization
+  fingerprint: fp1:1c533b2b2b457f5058b06617
+  path: server.js
+  line: 223
+  snippet: relativePath = relativePath.replace('..', '.')
+  status: proposed
+  justification: The replace('..', '.') call rewrites relative hrefs in serve-index directory listings
+    for display. It is not used as a path or injection sanitizer, and the matched URL comes from serve-index
+    output. Replacing only the first occurrence has no security impact.
+  fp_reason: pattern_too_broad
+  confidence: 0.8
+  approved_by: null
+  created_at: '2026-12-17'
+  expires_at: '2027-03-17'
+  evidence: run 2026-12-17T01:22:22+00:00, triage claude-sonnet-5-5
+- id: sup-8579d567b8
+  rule_id: js/incomplete-url-substring-sanitization
+  fingerprint: fp1:1f78d94ba29daa370e5df595
+  path: routes/updateUserProfile.js
+  line: 19
+  snippet: return ((req.headers.origin && req.headers.origin.includes('://htmledit.squarefree.com')) ||
+  status: proposed
+  justification: The `includes` check on the Origin header does not gate access control. It only decides
+    whether `utils.solveIf` marks the CSRF challenge as solved. The profile update on line 23 runs regardless
+    of the result, so bypassing the substring check gains an attacker nothing. This is a challenge-detection
+    heuristic, not a URL sanitization or security decision.
+  fp_reason: pattern_too_broad
+  confidence: 0.8
+  approved_by: null
+  created_at: '2026-12-17'
+  expires_at: '2027-03-17'
+  evidence: run 2026-12-17T01:22:22+00:00, triage claude-sonnet-5-5
+- id: sup-e20ebf0bc3
+  rule_id: js/incomplete-url-substring-sanitization
+  fingerprint: fp1:eb6f147349e86d7e9f382a36
+  path: routes/updateUserProfile.js
+  line: 20
+  snippet: (req.headers.referer && req.headers.referer.includes('://htmledit.squarefree.com'))) &&
+  status: proposed
+  justification: The Referer substring check only feeds `solveIf`, which flags the CSRF challenge as solved.
+    It does not allow or block any request, and the username update happens unconditionally for any authenticated
+    user. Spoofing the substring yields no security impact, so the 'incomplete sanitization' pattern does
+    not apply here.
+  fp_reason: pattern_too_broad
+  confidence: 0.8
+  approved_by: null
+  created_at: '2026-12-17'
+  expires_at: '2027-03-17'
+  evidence: run 2026-12-17T01:22:22+00:00, triage claude-sonnet-5-5
+- id: sup-26e43ae710
+  rule_id: js/insecure-randomness
+  fingerprint: fp1:587be27acec3f141977d16ea
+  path: lib/insecurity.js
+  line: 33
+  snippet: 'exports.denyAll = () => expressJwt({ secret: '''' + Math.random() })'
+  status: proposed
+  justification: Math.random() is used as the secret of denyAll's expressJwt, which is meant to reject
+    all tokens. The secret is never exposed and just needs to be unguessable enough that no token validates.
+    A token forged with a predicted secret would be a theoretical concern only; the intent is to deny,
+    and the weak secret is not a practical issue.
+  fp_reason: other
+  confidence: 0.8
+  approved_by: null
+  created_at: '2026-12-17'
+  expires_at: '2027-03-17'
+  evidence: run 2026-12-17T01:22:22+00:00, triage claude-sonnet-5-5
+- id: sup-d4e15d3480
+  rule_id: js/user-controlled-bypass
+  fingerprint: fp1:a57d2e521a2398e972e6ca3d
+  path: lib/insecurity.js
+  line: 167
+  snippet: if (token) {
+  status: proposed
+  justification: The `if (token)` check only tests for token presence. The actual security decision is
+    made by jwt.verify, which validates the signature with the public key. The next() call is unconditional,
+    so there is no bypass of a security check.
+  fp_reason: pattern_too_broad
+  confidence: 0.8
+  approved_by: null
+  created_at: '2026-12-17'
+  expires_at: '2027-03-17'
+  evidence: run 2026-12-17T01:22:22+00:00, triage claude-sonnet-5-5
+- id: sup-f201a6c3cc
+  rule_id: js/user-controlled-bypass
+  fingerprint: fp1:322cd9c8d86dc2b87d0abecf
+  path: routes/verify.js
+  line: 96
+  snippet: if (token) {
+  status: proposed
+  justification: The `if (token)` check only tests whether a bearer token is present before the code decodes
+    and verifies it. It is not an authorization decision. The sensitive action is `utils.solveIf`, which
+    marks a challenge solved, and it runs only after `jwt.verify` succeeds with the public key and the
+    algorithm and email checks pass. Omitting the token skips the check but grants nothing.
+  fp_reason: pattern_too_broad
+  confidence: 0.88
+  approved_by: null
+  created_at: '2026-12-17'
+  expires_at: '2027-03-17'
+  evidence: run 2026-12-17T01:22:22+00:00, triage claude-sonnet-5-5
