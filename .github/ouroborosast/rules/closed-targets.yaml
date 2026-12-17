@@ -58,3 +58,43 @@ closed:
     so `if (obj[k]) obj[k](...)` i'
   closed_at: '2026-12-03'
   expires_at: '2027-02-01'
+- target: tune:js/incomplete-sanitization
+  digest: bafd0e64f93c3db4
+  reason: 'proposer: not tunable - Neither false positive can be removed with a general, safe narrowing.
+    (1) lib/utils.js: the backslash-escape result is passed to a user-defined helper (`this.contains`),
+    and only that helper calls `includes()`. Recognising the escaped string as a search needle would need
+    inter-procedural reasoning a'
+  closed_at: '2026-12-17'
+  expires_at: '2027-02-15'
+- target: tune:js/incomplete-url-substring-sanitization
+  digest: 2012ee713bf3549a
+  reason: 'proposer: not tunable - The false positives are not a syntactic pattern the query can exclude.
+    The substring checks on the Origin and Referer headers have the same shape as a true positive, such
+    as `x.includes("secure.com")` in the upstream tests. They are harmless only because their result feeds
+    a challenge-detection call'
+  closed_at: '2026-12-17'
+  expires_at: '2027-02-15'
+- target: tune:js/insecure-randomness
+  digest: 26e43ae7108864ef
+  reason: 'proposer: not tunable - The flagged code passes '''' + Math.random() as the secret to expressJwt.
+    The only way to suppress this would be a sanitizer keyed on the express-jwt call or the ''secret''
+    option. That sanitizer would be specific to this repository and would also hide real findings. A JWT
+    secret derived from Math.rando'
+  closed_at: '2026-12-17'
+  expires_at: '2027-02-15'
+- target: tune:js/remote-property-injection
+  digest: e1896b7d3579778d
+  reason: 'proposer: not tunable - The false positive at lib/insecurity.js:55 and the true positive at
+    lib/insecurity.js:54 have the same shape. In both, a request-derived value that was checked with jwt.verify
+    is used as a key into a plain {} object. The only difference is that one key is the whole token and
+    the other is a field of'
+  closed_at: '2026-12-17'
+  expires_at: '2027-02-15'
+- target: tune:js/user-controlled-bypass
+  digest: c3f2d4768af2e637
+  reason: 'proposer: not tunable - The false positive at routes/verify.js:96 has the same shape as the
+    required true positive at lib/insecurity.js:167. Both are `if (token) { jwt.verify(token, key, cb)
+    }`, where the sensitive action sits inside the verify callback. Any general sanitizer that removes
+    the first, such as treating a guar'
+  closed_at: '2026-12-17'
+  expires_at: '2027-02-15'
